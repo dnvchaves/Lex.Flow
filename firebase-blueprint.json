@@ -1,0 +1,446 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Entidade de usuário interno do sistema (advogado proprietário).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Identificador único do usuário" },
+        "name": { "type": "string", "description": "Nome completo do usuário" },
+        "email": { "type": "string", "format": "email", "description": "E-mail de acesso" },
+        "passwordHash": { "type": "string", "description": "Hash seguro da senha de autenticação" },
+        "role": { "type": "string", "enum": ["Administrador", "Advogado", "Assistente", "Estagiário"], "description": "Papel funcional do usuário" },
+        "oabNumber": { "type": "string", "description": "Registro da OAB (opcional)" },
+        "phone": { "type": "string", "description": "Telefone de contato" },
+        "avatar": { "type": "string", "description": "URL do avatar do usuário" },
+        "status": { "type": "string", "enum": ["Ativo", "Inativo"], "description": "Situação cadastral" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp de criação ISO 8601" }
+      },
+      "required": ["id", "name", "email", "role", "status", "createdAt"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "Entidade de cliente (Pessoa Física ou Jurídica).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Identificador único do cliente" },
+        "type": { "type": "string", "enum": ["PF", "PJ"], "description": "Tipo de cliente" },
+        "name": { "type": "string", "description": "Nome completo ou Razão Social" },
+        "tradeName": { "type": "string", "description": "Nome fantasia para PJ" },
+        "document": { "type": "string", "description": "CPF ou CNPJ validado" },
+        "rg": { "type": "string", "description": "Registro Geral para PF" },
+        "dob": { "type": "string", "format": "date", "description": "Data de nascimento para PF" },
+        "email": { "type": "string", "format": "email", "description": "E-mail do cliente" },
+        "phone": { "type": "string", "description": "Telefone principal" },
+        "whatsapp": { "type": "string", "description": "Número do WhatsApp para comunicações" },
+        "address": {
+          "type": "object",
+          "description": "Endereço estruturado do cliente"
+        },
+        "representativeName": { "type": "string", "description": "Nome do representante legal para PJ" },
+        "representativeCpf": { "type": "string", "description": "CPF do representante legal para PJ" },
+        "observations": { "type": "string", "description": "Observações cadastrais internas" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Data de criação ISO 8601" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Data de atualização ISO 8601" }
+      },
+      "required": ["id", "type", "name", "document", "email", "phone", "whatsapp", "createdAt"]
+    },
+    "CaseFolder": {
+      "title": "CaseFolder",
+      "description": "Pasta do caso jurídico centralizador de processos, notas e estratégia.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Identificador único do caso" },
+        "code": { "type": "string", "description": "Código unívoco do caso (ex: CAS-2026-001)" },
+        "title": { "type": "string", "description": "Título descritivo do caso" },
+        "clientId": { "type": "string", "description": "FK: Referência ao cliente titular" },
+        "processIds": { "type": "array", "description": "Lista de IDs de processos vinculados" },
+        "responsibleLawyerId": { "type": "string", "description": "FK: Advogado responsável" },
+        "responsibleLawyerName": { "type": "string", "description": "Nome do advogado responsável" },
+        "area": { "type": "string", "description": "Área jurídica do caso" },
+        "status": { "type": "string", "description": "Status operacional do caso" },
+        "priority": { "type": "string", "enum": ["Baixa", "Média", "Alta", "Urgente"], "description": "Grau de prioridade" },
+        "description": { "type": "string", "description": "Objeto da lide e fatos essenciais" },
+        "startDate": { "type": "string", "format": "date", "description": "Data de abertura" },
+        "estimatedEndDate": { "type": "string", "format": "date", "description": "Previsão de encerramento" },
+        "estimatedValue": { "type": "number", "description": "Valor estimado envolvido" },
+        "tags": { "type": "array", "description": "Tags temáticas" },
+        "nextAction": { "type": "object", "description": "Próxima providência interna" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Data de criação ISO 8601" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Data de atualização ISO 8601" }
+      },
+      "required": ["id", "code", "title", "clientId", "responsibleLawyerId", "area", "status", "priority", "startDate", "createdAt"]
+    },
+    "Process": {
+      "title": "Process",
+      "description": "Entidade de processo judicial com identificador unívoco CNJ.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Identificador único do processo" },
+        "caseId": { "type": "string", "description": "FK opcional: Referência à Pasta do Caso" },
+        "number": { "type": "string", "description": "Número do processo no padrão CNJ (20 dígitos formatados)" },
+        "clientId": { "type": "string", "description": "FK obrigatória: Referência ao cliente vinculado" },
+        "area": { "type": "string", "description": "Ramo do direito" },
+        "court": { "type": "string", "description": "Tribunal competente" },
+        "office": { "type": "string", "description": "Vara ou órgão julgador" },
+        "comarca": { "type": "string", "description": "Comarca ou seção judiciária" },
+        "instance": { "type": "string", "description": "Grau de jurisdição (1ª, 2ª Instância, etc.)" },
+        "class": { "type": "string", "description": "Classe processual CNJ" },
+        "subject": { "type": "string", "description": "Assunto principal da lide" },
+        "clientPolo": { "type": "string", "enum": ["Ativo", "Passivo", "Terceiro"], "description": "Polo processual do cliente" },
+        "contraryParty": { "type": "string", "description": "Nome da parte contrária" },
+        "responsibleLawyerId": { "type": "string", "description": "FK: Advogado responsável" },
+        "responsibleLawyerName": { "type": "string", "description": "Nome do advogado responsável" },
+        "distributionDate": { "type": "string", "format": "date", "description": "Data de distribuição do processo" },
+        "value": { "type": "number", "description": "Valor atribuído à causa" },
+        "status": { "type": "string", "description": "Status processual atual" },
+        "priority": { "type": "string", "enum": ["Baixa", "Média", "Alta", "Urgente"], "description": "Prioridade" },
+        "confidential": { "type": "boolean", "description": "Indica segredo de justiça" },
+        "observations": { "type": "string", "description": "Anotações internas do advogado" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp de criação" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Timestamp de atualização" }
+      },
+      "required": ["id", "number", "clientId", "area", "court", "office", "comarca", "clientPolo", "contraryParty", "responsibleLawyerId", "distributionDate", "status", "priority", "confidential", "createdAt"]
+    },
+    "ProcessMovement": {
+      "title": "ProcessMovement",
+      "description": "Andamentos e movimentações processuais, com controle de sigilo para o portal do cliente.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Identificador único do andamento" },
+        "processId": { "type": "string", "description": "FK obrigatória: Referência ao processo judicial" },
+        "date": { "type": "string", "format": "date-time", "description": "Data e hora do andamento" },
+        "title": { "type": "string", "description": "Título resumido do andamento" },
+        "description": { "type": "string", "description": "Texto descritivo do evento processual" },
+        "type": { "type": "string", "description": "Classificação (Petição, Decisão, Despacho, Sentença, Audiência, Intimação, etc.)" },
+        "registeredByUserId": { "type": "string", "description": "FK: Usuário que registrou o andamento" },
+        "registeredByName": { "type": "string", "description": "Nome do usuário responsável pelo lançamento" },
+        "visibleToClient": { "type": "boolean", "description": "Flag de visibilidade para o Portal do Cliente (LGPD/Sigilo)" },
+        "observations": { "type": "string", "description": "Notas internas do escritório (nunca visíveis ao cliente)" },
+        "whatsappSentAt": { "type": "string", "format": "date-time", "description": "Timestamp de envio por WhatsApp" },
+        "whatsappSentTo": { "type": "string", "description": "Telefone destinatário do aviso por WhatsApp" },
+        "source": { "type": "string", "enum": ["manual", "integracao_pje", "comunicacao_whatsapp"], "description": "Origem do andamento" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp de cadastro no sistema" }
+      },
+      "required": ["id", "processId", "date", "title", "description", "type", "registeredByUserId", "visibleToClient", "createdAt"]
+    },
+    "ClientPortalLink": {
+      "title": "ClientPortalLink",
+      "description": "Tokens de acesso criptográficos de uso exclusivo dos clientes para acompanhamento processual.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Identificador do registro de link" },
+        "processId": { "type": "string", "description": "FK: Processo vinculado ao link" },
+        "clientId": { "type": "string", "description": "FK: Cliente autorizado" },
+        "token": { "type": "string", "description": "Token criptográfico opaco e aleatório de alta entropia" },
+        "isActive": { "type": "boolean", "description": "Indica se o link está ativo ou foi revogado" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Data de geração do link" },
+        "expiresAt": { "type": "string", "format": "date-time", "description": "Data limite de expiração do link" },
+        "revokedAt": { "type": "string", "format": "date-time", "description": "Data da revogação caso aplicável" },
+        "revokedByUserId": { "type": "string", "description": "FK: Usuário que revogou o acesso" },
+        "accessCount": { "type": "number", "description": "Contador de acessos realizados via link" },
+        "lastAccessedAt": { "type": "string", "format": "date-time", "description": "Data e hora do último acesso" }
+      },
+      "required": ["id", "processId", "clientId", "token", "isActive", "createdAt", "expiresAt", "accessCount"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Tarefas operacionais internas do escritório.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Identificador único da tarefa" },
+        "caseId": { "type": "string", "description": "FK opcional: Referência à pasta do caso" },
+        "title": { "type": "string", "description": "Título da tarefa" },
+        "description": { "type": "string", "description": "Detalhamento da providência" },
+        "processId": { "type": "string", "description": "FK opcional: Processo relacionado" },
+        "clientId": { "type": "string", "description": "FK opcional: Cliente relacionado" },
+        "responsibleId": { "type": "string", "description": "FK obrigatória: Usuário responsável" },
+        "responsibleName": { "type": "string", "description": "Nome do responsável" },
+        "priority": { "type": "string", "enum": ["Baixa", "Média", "Alta", "Urgente"], "description": "Prioridade" },
+        "dueDate": { "type": "string", "format": "date", "description": "Data limite" },
+        "dueTime": { "type": "string", "description": "Hora limite" },
+        "status": { "type": "string", "enum": ["A fazer", "Em andamento", "Concluída", "Cancelada"], "description": "Situação da tarefa" },
+        "category": { "type": "string", "description": "Categoria da tarefa" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp de cadastro" },
+        "completedAt": { "type": "string", "format": "date-time", "description": "Timestamp de conclusão" }
+      },
+      "required": ["id", "title", "responsibleId", "priority", "dueDate", "status", "category", "createdAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Eventos de agenda, audiências, prazos e reuniões.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Identificador do evento" },
+        "caseId": { "type": "string", "description": "FK opcional: Pasta do caso" },
+        "title": { "type": "string", "description": "Título do compromisso" },
+        "type": { "type": "string", "enum": ["audiência", "reunião", "prazo", "compromisso", "diligência", "atendimento", "outro"], "description": "Tipo do evento" },
+        "date": { "type": "string", "format": "date", "description": "Data do evento" },
+        "time": { "type": "string", "description": "Horário de início" },
+        "duration": { "type": "number", "description": "Duração em minutos" },
+        "location": { "type": "string", "description": "Local físico ou link virtual" },
+        "description": { "type": "string", "description": "Pauta ou observações" },
+        "processId": { "type": "string", "description": "FK opcional: Processo vinculado" },
+        "clientId": { "type": "string", "description": "FK opcional: Cliente vinculado" },
+        "responsibleId": { "type": "string", "description": "FK: Responsável" },
+        "responsibleName": { "type": "string", "description": "Nome do responsável" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp de criação" }
+      },
+      "required": ["id", "title", "type", "date", "time", "duration", "responsibleId", "createdAt"]
+    },
+    "FinancialTransaction": {
+      "title": "FinancialTransaction",
+      "description": "Lançamentos contábeis e financeiros sensíveis (honorários, despesas, custas).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Identificador único do lançamento" },
+        "caseId": { "type": "string", "description": "FK opcional: Pasta do caso" },
+        "type": { "type": "string", "enum": ["receita", "despesa"], "description": "Natureza do lançamento" },
+        "description": { "type": "string", "description": "Discriminação da transação" },
+        "clientId": { "type": "string", "description": "FK opcional: Cliente pagador ou beneficiário" },
+        "processId": { "type": "string", "description": "FK opcional: Processo judicial gerador do valor" },
+        "category": { "type": "string", "description": "Classificação contábil/financeira" },
+        "value": { "type": "number", "description": "Valor monetário em reais (BRL)" },
+        "dueDate": { "type": "string", "format": "date", "description": "Data de vencimento" },
+        "paymentDate": { "type": "string", "format": "date", "description": "Data de liquidação/pagamento" },
+        "status": { "type": "string", "enum": ["Pendente", "Pago", "Vencido", "Cancelado"], "description": "Situação financeira" },
+        "paymentMethod": { "type": "string", "description": "Meio de pagamento (PIX, TED, Boleto, etc.)" },
+        "supplier": { "type": "string", "description": "Favorecido/Fornecedor para despesas" },
+        "observations": { "type": "string", "description": "Notas financeiras sigilosas" },
+        "registeredByUserId": { "type": "string", "description": "FK: Usuário que efetuou o registro" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp de registro" }
+      },
+      "required": ["id", "type", "description", "category", "value", "dueDate", "status", "registeredByUserId", "createdAt"]
+    },
+    "LegalDocument": {
+      "title": "LegalDocument",
+      "description": "Metadados de peças processuais, procurações, contratos e anexos.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Identificador do documento" },
+        "caseId": { "type": "string", "description": "FK opcional: Pasta do caso" },
+        "name": { "type": "string", "description": "Nome do arquivo com extensão" },
+        "size": { "type": "string", "description": "Tamanho formatado legível" },
+        "type": { "type": "string", "description": "Tipo mime ou extensão (ex: PDF)" },
+        "processId": { "type": "string", "description": "FK opcional: Processo judicial" },
+        "clientId": { "type": "string", "description": "FK opcional: Cliente titular" },
+        "uploadDate": { "type": "string", "format": "date", "description": "Data de upload" },
+        "fileUrl": { "type": "string", "description": "Caminho seguro de armazenamento do arquivo" },
+        "uploadedByUserId": { "type": "string", "description": "FK: Usuário que enviou o documento" }
+      },
+      "required": ["id", "name", "size", "type", "uploadDate", "fileUrl", "uploadedByUserId"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Registro imutável de trilha de auditoria para ações sensíveis e conformidade LGPD.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Identificador único do registro de auditoria" },
+        "userId": { "type": "string", "description": "FK: Identificador do usuário autor da ação" },
+        "userName": { "type": "string", "description": "Nome do usuário no momento da ação" },
+        "userRole": { "type": "string", "description": "Papel funcional do usuário" },
+        "action": { "type": "string", "description": "Ação executada (ex: Criação de Cliente, Geração de Link)" },
+        "entity": { "type": "string", "description": "Entidade afetada" },
+        "entityId": { "type": "string", "description": "ID do registro modificado" },
+        "details": { "type": "string", "description": "Descrição circunstanciada da operação" },
+        "changes": { "type": "string", "description": "Diferencial de alterações serializado" },
+        "timestamp": { "type": "string", "format": "date-time", "description": "Data e hora exata do registro" }
+      },
+      "required": ["id", "userId", "userName", "userRole", "action", "entity", "details", "timestamp"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Alertas do sistema para prazos, tarefas e movimentações.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Identificador da notificação" },
+        "userId": { "type": "string", "description": "FK opcional: Usuário destinatário" },
+        "title": { "type": "string", "description": "Título do aviso" },
+        "description": { "type": "string", "description": "Mensagem detalhada" },
+        "type": { "type": "string", "enum": ["tarefa", "audiência", "prazo", "financeiro", "sistema"], "description": "Classificação da notificação" },
+        "date": { "type": "string", "format": "date-time", "description": "Timestamp de disparo" },
+        "read": { "type": "boolean", "description": "Status de leitura" },
+        "link": { "type": "string", "description": "Rota ou ação correspondente no sistema" }
+      },
+      "required": ["id", "title", "description", "type", "date", "read"]
+    },
+    "OfficeSettings": {
+      "title": "OfficeSettings",
+      "description": "Parâmetros institucionais do escritório de advocacia.",
+      "type": "object",
+      "properties": {
+        "officeName": { "type": "string", "description": "Nome do escritório" },
+        "tradeName": { "type": "string", "description": "Nome fantasia" },
+        "cnpj": { "type": "string", "description": "CNPJ cadastrado" },
+        "oabRegistration": { "type": "string", "description": "Inscrição suplementar ou principal na OAB" },
+        "email": { "type": "string", "format": "email", "description": "E-mail oficial" },
+        "phone": { "type": "string", "description": "Telefone institucional" },
+        "whatsapp": { "type": "string", "description": "WhatsApp institucional" },
+        "address": { "type": "object", "description": "Endereço físico" },
+        "portalLinkExpirationDays": { "type": "number", "description": "Prazo padrão em dias para validade de links do portal" },
+        "portalWelcomeMessage": { "type": "string", "description": "Mensagem de acolhimento para clientes" },
+        "lgpdPrivacyPolicyUrl": { "type": "string", "description": "URL da política de privacidade e LGPD" }
+      },
+      "required": ["officeName", "cnpj", "oabRegistration", "email", "phone", "whatsapp", "portalLinkExpirationDays"]
+    },
+    "PJeCredential": {
+      "title": "PJeCredential",
+      "description": "Configurações de integração criptográfica com tribunais (credenciais armazenadas no backend).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Identificador da credencial" },
+        "lawyerUserId": { "type": "string", "description": "FK: Advogado proprietário da credencial" },
+        "court": { "type": "string", "description": "Sigla do tribunal (ex: TJES, TRF1)" },
+        "userLogin": { "type": "string", "description": "Login ou CPF cadastrado no tribunal" },
+        "hasPasswordConfigured": { "type": "boolean", "description": "Indica presença de senha configurada" },
+        "hasSeedConfigured": { "type": "boolean", "description": "Indica presença de SEED TOTP configurado" },
+        "keyFingerprint": { "type": "string", "description": "Impressão digital de integridade criptográfica" },
+        "label": { "type": "string", "description": "Rótulo legível da credencial" },
+        "validationStatus": { "type": "string", "enum": ["valida", "invalida", "pendente", "bloqueada"], "description": "Status de validação" },
+        "autoSyncActive": { "type": "boolean", "description": "Sincronização automática habilitada" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Data de cadastro" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Data de atualização" }
+      },
+      "required": ["id", "lawyerUserId", "court", "userLogin", "validationStatus", "autoSyncActive", "createdAt", "updatedAt"]
+    },
+    "PJeTrackingRule": {
+      "title": "PJeTrackingRule",
+      "description": "Regras de monitoramento de processos nos tribunais.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Identificador da regra" },
+        "processId": { "type": "string", "description": "FK opcional: Processo vinculado" },
+        "processNumber": { "type": "string", "description": "Número CNJ monitorado" },
+        "court": { "type": "string", "description": "Tribunal monitorado" },
+        "credentialId": { "type": "string", "description": "FK opcional: Credencial utilizada" },
+        "lawyerUserId": { "type": "string", "description": "FK: Advogado solicitante" },
+        "searchMode": { "type": "string", "enum": ["publica", "autenticada", "segredo_justica"], "description": "Modo de consulta" },
+        "isActive": { "type": "boolean", "description": "Regra ativa" },
+        "frequency": { "type": "string", "enum": ["1_hora", "6_horas", "diaria"], "description": "Frequência de monitoramento" },
+        "lastStatus": { "type": "string", "enum": ["sincronizado", "erro", "pendente"], "description": "Status da última verificação" },
+        "autoImportMovements": { "type": "boolean", "description": "Importação automática de novos andamentos" },
+        "notifyLawyerOnUpdate": { "type": "boolean", "description": "Notificação em tempo real" },
+        "isConfidential": { "type": "boolean", "description": "Processo sob segredo de justiça" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Data de criação da regra" }
+      },
+      "required": ["id", "processNumber", "court", "lawyerUserId", "searchMode", "isActive", "frequency", "autoImportMovements", "createdAt"]
+    },
+    "DataJudSyncRecord": {
+      "title": "DataJudSyncRecord",
+      "description": "Registro de sincronização e histórico de consultas com a API pública do DataJud (CNJ).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Identificador do registro de sincronização" },
+        "processNumber": { "type": "string", "description": "Número do processo consultado" },
+        "courtCode": { "type": "string", "description": "Código do tribunal" },
+        "endpointAlias": { "type": "string", "description": "Alias do endpoint consultado" },
+        "lastCheckedAt": { "type": "string", "format": "date-time", "description": "Data e hora da checagem" },
+        "lastMovementDate": { "type": "string", "format": "date-time", "description": "Data do último andamento localizado" },
+        "movementsCount": { "type": "number", "description": "Quantidade total de movimentações encontradas" },
+        "newMovementsDetected": { "type": "number", "description": "Novas movimentações detectadas" },
+        "status": { "type": "string", "enum": ["sucesso", "sem_novidades", "processo_nao_localizado", "sigiloso_restrito", "erro_comunicacao"], "description": "Resultado da consulta" },
+        "statusMessage": { "type": "string", "description": "Mensagem descritiva" },
+        "sourceType": { "type": "string", "enum": ["datajud_api", "pje_autenticado"], "description": "Origem da consulta" }
+      },
+      "required": ["id", "processNumber", "courtCode", "endpointAlias", "lastCheckedAt", "movementsCount", "newMovementsDetected", "status", "sourceType"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "User" },
+      "description": "Coleção de perfis de usuário do sistema interno. Restrito exclusivamente ao proprietário.",
+      "securityClassification": "INTERNAL_OWNER",
+      "accessChannel": "CLIENT_SDK_OWNER_ONLY"
+    },
+    "/clients/{clientId}": {
+      "schema": { "$ref": "Client" },
+      "description": "Coleção central de clientes. Dados sensíveis e cadastrais (LGPD).",
+      "securityClassification": "CONFIDENTIAL_LGPD",
+      "accessChannel": "CLIENT_SDK_OWNER_ONLY"
+    },
+    "/cases/{caseId}": {
+      "schema": { "$ref": "CaseFolder" },
+      "description": "Pastas de casos com escopo tático, anotações e estratégias jurídicas.",
+      "securityClassification": "CONFIDENTIAL",
+      "accessChannel": "CLIENT_SDK_OWNER_ONLY"
+    },
+    "/processes/{processId}": {
+      "schema": { "$ref": "Process" },
+      "description": "Processos judiciais com chave unívoca de número CNJ.",
+      "securityClassification": "CONFIDENTIAL",
+      "accessChannel": "CLIENT_SDK_OWNER_ONLY"
+    },
+    "/movements/{movementId}": {
+      "schema": { "$ref": "ProcessMovement" },
+      "description": "Movimentações processuais. O portal externo consome apenas registros com visibleToClient=true via proxy backend.",
+      "securityClassification": "CONFIDENTIAL_PORTAL_FILTERED",
+      "accessChannel": "CLIENT_SDK_OWNER_OR_BACKEND_FILTERED"
+    },
+    "/portal_links/{linkId}": {
+      "schema": { "$ref": "ClientPortalLink" },
+      "description": "Tokens seguros de acesso externo ao portal. Gerenciados pelo proprietário; consumo via proxy backend com hash.",
+      "securityClassification": "SECURITY_SENSITIVE",
+      "accessChannel": "CLIENT_SDK_OWNER_MANAGED"
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "Task" },
+      "description": "Tarefas operacionais internas do advogado.",
+      "securityClassification": "INTERNAL_OWNER",
+      "accessChannel": "CLIENT_SDK_OWNER_ONLY"
+    },
+    "/calendar_events/{eventId}": {
+      "schema": { "$ref": "CalendarEvent" },
+      "description": "Audiências, prazos e compromissos do calendário.",
+      "securityClassification": "INTERNAL_OWNER",
+      "accessChannel": "CLIENT_SDK_OWNER_ONLY"
+    },
+    "/financial_transactions/{transactionId}": {
+      "schema": { "$ref": "FinancialTransaction" },
+      "description": "Registros contábeis e financeiros estritamente sigilosos. Acesso exclusivo do advogado proprietário.",
+      "securityClassification": "HIGHLY_CONFIDENTIAL_FINANCIAL",
+      "accessChannel": "CLIENT_SDK_OWNER_ONLY"
+    },
+    "/documents/{documentId}": {
+      "schema": { "$ref": "LegalDocument" },
+      "description": "Metadados de arquivos e peças jurídicas.",
+      "securityClassification": "CONFIDENTIAL",
+      "accessChannel": "CLIENT_SDK_OWNER_ONLY"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "AuditLog" },
+      "description": "Trilha de auditoria imutável (append-only via Client SDK). Update e Delete bloqueados por regras.",
+      "securityClassification": "APPEND_ONLY_AUDIT",
+      "accessChannel": "CLIENT_SDK_CREATE_READ_ONLY"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "Notification" },
+      "description": "Alertas e avisos internos do sistema.",
+      "securityClassification": "INTERNAL_OWNER",
+      "accessChannel": "CLIENT_SDK_OWNER_ONLY"
+    },
+    "/office_settings/{settingId}": {
+      "schema": { "$ref": "OfficeSettings" },
+      "description": "Parâmetros e configurações gerais do escritório.",
+      "securityClassification": "INTERNAL_OWNER",
+      "accessChannel": "CLIENT_SDK_OWNER_ONLY"
+    },
+    "/pje_credentials/{credentialId}": {
+      "schema": { "$ref": "PJeCredential" },
+      "description": "Credenciais criptografadas de tribunais. Totalmente bloqueado no Client SDK. Exclusivo Backend Admin SDK.",
+      "securityClassification": "RESTRICTED_BACKEND_ADMIN_ONLY",
+      "accessChannel": "BACKEND_ADMIN_SDK_ONLY"
+    },
+    "/pje_tracking_rules/{ruleId}": {
+      "schema": { "$ref": "PJeTrackingRule" },
+      "description": "Regras automatizadas de monitoramento nos tribunais.",
+      "securityClassification": "INTERNAL_OWNER",
+      "accessChannel": "CLIENT_SDK_OWNER_ONLY"
+    },
+    "/datajud_sync_records/{recordId}": {
+      "schema": { "$ref": "DataJudSyncRecord" },
+      "description": "Logs de sincronização com o DataJud (CNJ).",
+      "securityClassification": "INTERNAL_OWNER",
+      "accessChannel": "CLIENT_SDK_OWNER_ONLY"
+    }
+  }
+}
